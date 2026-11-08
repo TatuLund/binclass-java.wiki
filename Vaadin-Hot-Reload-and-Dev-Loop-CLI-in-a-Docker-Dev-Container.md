@@ -501,5 +501,3 @@ The result is a useful separation of responsibilities: *sources remain portable 
 [Vaadin Dev Loop CLI for AI agents and hot reload](https://vaadin.com/docs/latest/flow/configuration/live-reload/dev-loop-cli)
 [Vaadin: Live Reload with HotswapAgent](https://vaadin.com/docs/latest/flow/configuration/live-reload/hotswap-agent)
 [TatuLund/binclass-java example project](https://github.com/TatuLund/binclass-java)
-
-Writing choices: I framed the article around the actual problem discovered in the container setup rather than as a generic HotswapAgent installation guide. I also separated the generic single-module recipe from the unavoidable explicit mounts in a multi-module Maven reactor, since that is the main practical limitation users need to understand.
