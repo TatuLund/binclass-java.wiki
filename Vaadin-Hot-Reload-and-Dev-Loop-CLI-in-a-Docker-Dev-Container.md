@@ -499,5 +499,7 @@ The result is a useful separation of responsibilities: *sources remain portable 
 ### References
 
 [Vaadin Dev Loop CLI for AI agents and hot reload](https://vaadin.com/docs/latest/flow/configuration/live-reload/dev-loop-cli)
+
 [Vaadin: Live Reload with HotswapAgent](https://vaadin.com/docs/latest/flow/configuration/live-reload/hotswap-agent)
+
 [TatuLund/binclass-java example project](https://github.com/TatuLund/binclass-java)
