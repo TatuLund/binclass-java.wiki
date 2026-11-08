@@ -8,7 +8,7 @@ There is, however, an important detail when Docker Desktop is running on Windows
 
 ## Why use the Dev Loop CLI?
 
-The Vaadin Dev Loop CLI, .vaadin/vaadin-dev, owns the application's development cycle. Instead of an agent manually rebuilding and restarting the application after an edit, the workflow becomes:
+The Vaadin Dev Loop CLI, `.vaadin/vaadin-dev`, owns the application's development cycle. Instead of an agent manually rebuilding and restarting the application after an edit, the workflow becomes:
 
 ```
 .vaadin/vaadin-dev status
@@ -24,7 +24,7 @@ The apply command determines the changed sources, compiles them and makes the re
 
 This is particularly useful for an AI agent. The agent gets an explicit result from the development runtime instead of having to infer from a build command or screenshot whether its Java change actually reached the running application.
 
-The Dev Loop CLI is currently documented by Vaadin as a preview feature.
+The Dev Loop CLI is currently documented by Vaadin as a *preview feature*.
 
 ## Prerequisites
 
@@ -96,7 +96,7 @@ For a containerized multi-module project, generated output for the participating
 
 ## Dev Container configuration
 
-The project uses .devcontainer/devcontainer.json to define the development environment.
+The project uses `.devcontainer/devcontainer.json` to define the development environment.
 
 The essential pattern is:
 
@@ -146,7 +146,7 @@ The volume names on the left are arbitrary Docker volume names. The target value
 
 ## Why explicit module mounts?
 
-It would be convenient to tell devcontainer.json to find every Maven module and automatically mount every target directory as a volume.
+It would be convenient to tell `devcontainer.json` to find every Maven module and automatically mount every target directory as a volume.
 
 Unfortunately, mounts are part of container creation. A script running inside the container can discover Maven modules, but at that point Docker has already established the container's mounts.
 
@@ -166,7 +166,7 @@ For a multi-module Maven reactor, explicitly add a volume for each module whose 
 
 A disposable development container should not depend on manually installing JBR every time it is rebuilt.
 
-Use a .devcontainer/Dockerfile to turn those runtime requirements into part of the environment definition.
+Use a `.devcontainer/Dockerfile` to turn those runtime requirements into part of the environment definition.
 
 For example, using SDKMAN:
 
@@ -227,7 +227,7 @@ $JAVA_HOME/lib/hotswap/hotswap-agent.jar
 ```
 
 
-and requires that exact hotswap-agent.jar filename when configuring JBR manually.
+and requires that exact `hotswap-agent.jar` filename when configuring JBR manually.
 
 However, when using the Vaadin Dev Loop CLI itself, note that its installation process already provisions the HotswapAgent it uses beneath:
 
@@ -243,7 +243,7 @@ Choose the provisioning mechanism appropriate to how you launch the application 
 
 Docker named volumes may initially have ownership that does not allow the vscode user to write into them.
 
-A generic .devcontainer/post-create.sh can prepare the Maven cache and all Maven module output directories:
+A generic `.devcontainer/post-create.sh` can prepare the Maven cache and all Maven module output directories:
 
 ```
 #!/bin/bash
@@ -293,7 +293,7 @@ echo "Environment ready."
 ```
 
 
-The discovery here is intentionally based on pom.xml, rather than existing target directories. A newly cloned project may not have any target directories yet.
+The discovery here is intentionally based on `pom.xml`, rather than existing target directories. A newly cloned project may not have any target directories yet.
 
 The script therefore stays reusable even though the actual Docker volume declarations have to identify the modules explicitly.
 
@@ -393,12 +393,12 @@ For visual changes, keep the application open in a browser before the first appl
 
 A particularly confusing failure mode looks like this:
 
-JBR is running.
-HotswapAgent initializes correctly.
-The correct target/classes directory is being watched.
-Saving a Java source recompiles the corresponding .class file.
-The class file changes on disk.
-HotswapAgent reports no file-change event.
+1. JBR is running.
+2. HotswapAgent initializes correctly.
+3. The correct target/classes directory is being watched.
+4. Saving a Java source recompiles the corresponding .class file.
+5. The class file changes on disk.
+6. HotswapAgent reports no file-change event.
 
 First establish that compilation really happens:
 
