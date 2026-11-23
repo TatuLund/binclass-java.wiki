@@ -2,9 +2,9 @@
 
 Vaadin's Dev Loop CLI provides an edit-to-running-application workflow designed for both developers and AI coding agents. It compiles changed sources, applies changes through hot swapping when possible, restarts when necessary, handles frontend changes, and reports whether the change actually became live.
 
-Running this workflow inside a sandboxed Linux development container adds another useful isolation boundary. The coding agent can build, run, test, and modify the application inside the container while the host remains responsible for operations such as Git commits.
+Running this workflow inside a sandboxed Linux development container adds another useful isolation boundary. The coding agent can build, run, test, and modify the application inside the container, but for security it is not permitted to create Git commits. The source tree is shared between the host and the sandbox so the developer can review and commit the agent's changes from the host.
 
-There is, however, an important detail when Docker Desktop is running on Windows: source code can be shared between Windows and the Linux container, but generated Maven output used for hot swapping is better kept on Docker-managed Linux volumes. This article describes such a setup, using binclass-java as a concrete multi-module example.
+There is, however, an important detail when Docker Desktop is running on Windows: source code can be shared between Windows and the Linux container, but the compiled `.class` files used for hot swapping need to be on a native Linux filesystem. This article describes such a setup, using binclass-java as a concrete multi-module example.
 
 ## Why use the Dev Loop CLI?
 
@@ -73,7 +73,7 @@ Linux dev container
 
 The repository remains shared with Windows. Generated Maven target directories are mounted separately as Docker named volumes.
 
-This separation is useful when the project must remain available to tooling on both sides of the container boundary, while generated classes used by the Linux development runtime remain on Docker-managed storage.
+Mount the `target` directories used for hot swapping on a native Linux filesystem, such as Docker named volumes. HotswapAgent running on JBR needs to receive Linux filesystem notifications (`inotify`) when recompilation updates a `.class` file. On a Windows bind mount, the updated file can be visible inside the container without a corresponding notification. Keeping `target` on a Linux volume lets HotswapAgent detect the change while the source files remain shared with Windows.
 
 ## Case study: binclass-java
 
@@ -162,6 +162,32 @@ For a single-module application, the configuration can consequently be very gene
 
 For a multi-module Maven reactor, explicitly add a volume for each module whose output needs to participate in the development loop.
 
+## Configure Maven clean for mounted target directories
+
+By default, `mvn clean` tries to remove the `target` directory itself. If that directory is a mount point, Maven can delete its contents but fails when it tries to remove the mount point. Add the following plugin under `<build><plugins>` in the project's POM (or in the parent POM inherited by the modules):
+
+```xml
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-clean-plugin</artifactId>
+    <version>3.5.0</version>
+    <configuration>
+        <excludeDefaultDirectories>true</excludeDefaultDirectories>
+        <filesets>
+            <fileset>
+                <directory>${project.build.directory}</directory>
+                <includes>
+                    <include>**/*</include>
+                </includes>
+                <followSymlinks>false</followSymlinks>
+            </fileset>
+        </filesets>
+    </configuration>
+</plugin>
+```
+
+This disables Maven's default directory deletion and cleans the contents of `${project.build.directory}` without removing the mount point. If you have configured build outputs outside that directory, add separate filesets for them. See the [binclass-java parent POM](https://github.com/TatuLund/binclass-java/blob/master/pom.xml#L84).
+
 ## Reproducibly installing JBR, Maven and HotswapAgent
 
 A disposable development container should not depend on manually installing JBR every time it is rebuilt.
@@ -238,6 +264,22 @@ However, when using the Vaadin Dev Loop CLI itself, note that its installation p
 Vaadin specifically designed this provisioning step so the asset can be fetched while network access is available and then used later in a container or sandboxed agent environment.
 
 Choose the provisioning mechanism appropriate to how you launch the application rather than maintaining two independent copies unnecessarily.
+
+## Commercial components and TestBench
+
+If the project uses commercial Vaadin components or TestBench, set `VAADIN_PRO_KEY` in the host environment before opening the dev container. Add this property to `.devcontainer/devcontainer.json` to forward the key to the dev container's terminals and tasks:
+
+```json
+{
+  "remoteEnv": {
+    "VAADIN_PRO_KEY": "${localEnv:VAADIN_PRO_KEY}"
+  }
+}
+```
+
+Commit only the environment-variable reference, not the key itself. See the [TwinColSelect dev container configuration](https://github.com/TatuLund/TwinColSelect/blob/v25/.devcontainer/devcontainer.json#L29).
+
+If TestBench runs its browser locally in the container, it needs both Chromium and ChromeDriver. A coding agent may be able to install them after a test fails, but preinstalling them lets tests run on the first attempt. In the Debian-based Dockerfile above, add `chromium` and `chromium-driver` to the existing `apt-get install` package list. See the [TwinColSelect Dockerfile](https://github.com/TatuLund/TwinColSelect/blob/v25/.devcontainer/Dockerfile#L14).
 
 ## Initialize mounted volumes
 
@@ -425,7 +467,7 @@ inotifywait -mr \
 ```
 
 
-If moving target onto a Docker named volume makes the hot-swap cycle work, keep source code on the shared workspace and generated Maven output on the named volume.
+If the class file changes but `inotifywait` reports no event on the Windows-shared filesystem, move that module's `target` directory to a Docker named volume and repeat the check.
 
 This is particularly attractive for sandboxed AI development: the agent can edit and execute inside the container, while the source tree remains available to host-side tooling.
 
