@@ -521,6 +521,49 @@ but:
 
 That is the contract the Dev Loop CLI is designed to provide.
 
+## Hardening Copilot Agent Sessions
+
+A development container protects the host from many effects of development tools, but an autonomous coding agent can still execute commands, access credentials, and connect to external services from inside the container. Visual Studio Code’s Copilot terminal sandbox adds a second, agent-specific boundary.
+
+The sandbox applies restrictions to terminal commands executed by Copilot and to their child processes. It can also sandbox MCP and language servers managed for the session. It does not automatically sandbox unrelated processes started independently inside the container.
+
+Add the following settings to `.vscode/settings.json`:
+
+```
+{
+  "chat.agent.sandbox.enabled": true,
+  "chat.agent.sandbox.allowUnsandboxedCommands": false,
+
+  "chat.agent.sandbox.network.allowNetwork": true,
+  "chat.agent.sandbox.network.allowLocalNetwork": true,
+
+  "chat.agent.sandbox.network.allowedDomains": [
+    "repo.maven.apache.org",
+    "registry.npmjs.org",
+
+    "tools.vaadin.com",
+    "maven.vaadin.com",
+    "mcp.vaadin.com",
+    "vaadin.com",
+
+    "github.com",
+    "api.github.com",
+    "raw.githubusercontent.com",
+    "objects.githubusercontent.com",
+    "codeload.github.com"
+  ],
+
+  "chat.agent.sandbox.fileSystem.allowDevToolAccess": true,
+
+  "chat.agent.sandbox.mcpServers": true,
+  "chat.agent.sandbox.lspServers": true,
+
+  "chat.agent.sandbox.credentials.authenticategit": true,
+  "chat.agent.sandbox.credentials.authenticategh": true
+}
+```
+
+
 ## Summary
 
 A practical sandboxed Vaadin development environment can combine:
