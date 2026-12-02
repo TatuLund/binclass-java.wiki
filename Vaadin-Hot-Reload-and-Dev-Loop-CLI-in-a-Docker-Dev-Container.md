@@ -563,7 +563,7 @@ Add the following settings to `.vscode/settings.json`:
 }
 ```
 
-A nonempty allowedDomains list limits network destinations to matching entries. Denied-domain rules, if configured, take precedence. allowLocalNetwork is separate from general outbound access.
+A nonempty `allowedDomains` list limits network destinations to matching entries. Denied-domain rules, if configured, take precedence. `allowLocalNetwork` is separate from general outbound access.
 
 This policy permits the main services needed by the development workflow:
 
@@ -573,9 +573,9 @@ This policy permits the main services needed by the development workflow:
 - Vaadin documentation and Directory MCP services.
 - GitHub and its supporting content endpoints.
 
-The exact list should be treated as a starting point. Builds can use additional repositories defined in a project’s pom.xml, Maven settings, npm configuration, or transitive tooling. Add a destination only after verifying which tool needs it.
+The exact list should be treated as a starting point. Builds can use additional repositories defined in a project’s `pom.xml`, Maven settings, npm configuration, or transitive tooling. Add a destination only after verifying which tool needs it.
 
-Setting allowUnsandboxedCommands to false prevents the agent from requesting execution outside the sandbox. Without this setting, the default permits the agent to ask for such a bypass. Approving an unsandboxed command removes the sandbox’s filesystem and network restrictions for that operation.
+Setting `allowUnsandboxedCommands` to false prevents the agent from requesting execution outside the sandbox. Without this setting, the default permits the agent to ask for such a bypass. Approving an unsandboxed command removes the sandbox’s filesystem and network restrictions for that operation.
 
 Developer-tool access remains enabled because Maven, Node, package-manager configuration, and shared caches are part of the normal workflow. VS Code documents that this setting can expose tool directories, toolchain configuration, caches, and registry tokens, with shared build caches receiving read/write access. Disable it only if those paths are configured explicitly instead.
 
