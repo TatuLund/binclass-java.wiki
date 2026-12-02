@@ -563,6 +563,27 @@ Add the following settings to `.vscode/settings.json`:
 }
 ```
 
+A nonempty allowedDomains list limits network destinations to matching entries. Denied-domain rules, if configured, take precedence. allowLocalNetwork is separate from general outbound access.
+
+This policy permits the main services needed by the development workflow:
+
+- Maven Central for Java dependencies and plugins.
+- npm for Vaadin frontend dependencies.
+- Vaadin licensing and Maven services.
+- Vaadin documentation and Directory MCP services.
+- GitHub and its supporting content endpoints.
+
+The exact list should be treated as a starting point. Builds can use additional repositories defined in a project’s pom.xml, Maven settings, npm configuration, or transitive tooling. Add a destination only after verifying which tool needs it.
+
+Setting allowUnsandboxedCommands to false prevents the agent from requesting execution outside the sandbox. Without this setting, the default permits the agent to ask for such a bypass. Approving an unsandboxed command removes the sandbox’s filesystem and network restrictions for that operation.
+
+Developer-tool access remains enabled because Maven, Node, package-manager configuration, and shared caches are part of the normal workflow. VS Code documents that this setting can expose tool directories, toolchain configuration, caches, and registry tokens, with shared build caches receiving read/write access. Disable it only if those paths are configured explicitly instead.
+
+### Activating and verifying the sandbox
+
+The workspace setting defines the default for *new sessions*. It does not retroactively change a session with an explicit sandbox selection. Open the permissions picker in a Copilot session and confirm that *Sandboxing for terminal is enabled*.
+
+For a Dev Container session, enable sandboxing before creating the container. If the existing container was started without the required capabilities, recreate it with sandboxing enabled. VS Code adds the Docker options required for the sandbox automatically when starting a new sandboxed Dev Container session.
 
 ## Summary
 
